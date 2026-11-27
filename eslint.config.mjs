@@ -12,6 +12,24 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Tiptap template output (installed by @tiptap/cli). These files
+    // are generated third-party code and are not maintained in this repo.
+    "src/components/tiptap-icons/**",
+    "src/components/tiptap-node/**",
+    "src/components/tiptap-ui/**",
+    "src/components/tiptap-ui-primitive/**",
+    "src/hooks/use-composed-ref.ts",
+    "src/hooks/use-cursor-visibility.ts",
+    "src/hooks/use-element-rect.ts",
+    "src/hooks/use-is-breakpoint.ts",
+    "src/hooks/use-menu-navigation.ts",
+    "src/hooks/use-mobile.ts",
+    "src/hooks/use-scrolling.ts",
+    "src/hooks/use-throttled-callback.ts",
+    "src/hooks/use-tiptap-editor.ts",
+    "src/hooks/use-unmount.ts",
+    "src/hooks/use-window-size.ts",
+    "src/lib/tiptap-utils.ts",
   ]),
 ]);
 
