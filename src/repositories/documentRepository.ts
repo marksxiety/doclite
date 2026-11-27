@@ -20,7 +20,8 @@ const SUMMARY_COLUMNS = `
   d.source_type AS "sourceType",
   d.version,
   d.created_at AS "createdAt",
-  d.updated_at AS "updatedAt"
+  d.updated_at AS "updatedAt",
+  d.archived_at AS "archivedAt"
 `
 
 const SUMMARY_JOINS = `
@@ -119,6 +120,7 @@ export async function listMine(userId: string): Promise<DocumentSummary[]> {
             'edit'::text AS "permission"
      ${SUMMARY_JOINS}
      WHERE d.owner_id = $1
+       AND d.archived_at IS NULL
      ORDER BY d.updated_at DESC`,
     [userId]
   )
@@ -138,6 +140,7 @@ export async function listShared(userId: string): Promise<DocumentSummary[]> {
      LEFT JOIN shared_documents s
        ON s.document_id = d.id AND s.shared_with_user_id = $1
      WHERE d.owner_id <> $1
+       AND d.archived_at IS NULL
        AND (s.id IS NOT NULL OR d.visibility IN ('public_view', 'public_edit'))
      ORDER BY d.updated_at DESC`,
     [userId]
@@ -153,8 +156,24 @@ export async function listPublic(userId: string): Promise<DocumentSummary[]> {
             CASE WHEN d.visibility = 'public_edit' THEN 'edit' ELSE 'view' END AS "permission"
      ${SUMMARY_JOINS}
      WHERE d.owner_id <> $1
+       AND d.archived_at IS NULL
        AND d.visibility IN ('public_view', 'public_edit')
      ORDER BY d.updated_at DESC`,
+    [userId]
+  )
+
+  return rows
+}
+
+export async function listArchived(userId: string): Promise<DocumentSummary[]> {
+  const { rows } = await getPool().query<DocumentSummary>(
+    `SELECT ${SUMMARY_COLUMNS},
+            'owner'::text AS "accessType",
+            'edit'::text AS "permission"
+     ${SUMMARY_JOINS}
+     WHERE d.owner_id = $1
+       AND d.archived_at IS NOT NULL
+     ORDER BY d.archived_at DESC`,
     [userId]
   )
 
@@ -205,6 +224,25 @@ export async function updateVisibility(
      WHERE id = $2
      RETURNING *`,
     [visibility, id]
+  )
+
+  return rows[0] ? mapDocumentRow(rows[0]) : null
+}
+
+/**
+ * Archiving is reversible metadata, so it does not touch `version` or
+ * `updated_at`. Active lists filter on `archived_at IS NULL`.
+ */
+export async function setArchived(
+  id: string,
+  archived: boolean
+): Promise<Document | null> {
+  const { rows } = await getPool().query<DocumentRow>(
+    `UPDATE documents
+     SET archived_at = CASE WHEN $2 THEN now() ELSE NULL END
+     WHERE id = $1
+     RETURNING *`,
+    [id, archived]
   )
 
   return rows[0] ? mapDocumentRow(rows[0]) : null

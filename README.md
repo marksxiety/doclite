@@ -4,6 +4,16 @@ A lightweight collaborative document editor built as a Next.js monolith. Pick a
 seeded account, write and format documents, import `.txt`/`.md` files, share
 with other users, and keep edits safe with optimistic concurrency.
 
+**Live app:** <https://doclite-liard.vercel.app/> · **Source:**
+<https://github.com/marksxiety/doclite>
+
+Companion documents: [`SUBMISSION.md`](./SUBMISSION.md) ·
+[`ARCHITECTURE.md`](./ARCHITECTURE.md) · [`AI_WORKFLOW.md`](./AI_WORKFLOW.md)
+
+> **Walkthrough video:** not included. No YouTube/Loom account was available for
+> a public upload, so [`Walkthrough`](#walkthrough) below is the written 3–5
+> minute demo script and `WALKTHROUGH_VIDEO.txt` records the same note.
+
 ## Features
 
 - **Seeded login** — no registration or passwords; choose Alice, Bob, or Charlie.
@@ -106,7 +116,7 @@ npm run db:setup
 Both steps are idempotent. You can also bootstrap a deployed database with:
 
 ```bash
-curl -X POST https://your-app.vercel.app/api/seed
+curl -X POST https://doclite-liard.vercel.app/api/seed
 ```
 
 ### 4. Run
@@ -136,6 +146,10 @@ Open <http://localhost:3000>. You will be redirected to `/login`.
 
 No passwords. Selecting an account stores it in `localStorage`
 (`doclite-session`) and sends it as the `X-User-Id` header on every API request.
+
+"Public" visibility means visible to **any signed-in seeded user**, not anonymous
+internet access: every `/api/documents/**` route still requires `X-User-Id`.
+This is a demo identity boundary, not production authentication.
 
 Seeded documents:
 
@@ -234,7 +248,7 @@ that needs data will.
 git add -A
 git commit -m "DocLite"
 git branch -M main
-git remote add origin https://github.com/<you>/document-sharing-system.git
+git remote add origin https://github.com/marksxiety/doclite.git
 git push -u origin main
 ```
 
@@ -279,6 +293,9 @@ check **Deployments → Functions → Logs**; the route reads `src/db/schema.sql
 which `outputFileTracingIncludes` in `next.config.ts` keeps in the bundle.
 
 ### 5. Verify
+
+The live deployment at <https://doclite-liard.vercel.app/> is already seeded and
+can be reviewed directly. For a fresh deployment:
 
 - `GET /api/users` returns Alice, Bob, and Charlie.
 - `/login` → sign in, create, format, wait for **Saved**.

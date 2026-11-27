@@ -44,8 +44,12 @@ CREATE TABLE IF NOT EXISTS documents (
   version integer NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  archived_at timestamptz,
   CONSTRAINT documents_version_positive CHECK (version >= 1)
 );
+
+-- Existing databases: keep schema application idempotent.
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 
 CREATE TABLE IF NOT EXISTS shared_documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -60,5 +64,6 @@ CREATE TABLE IF NOT EXISTS shared_documents (
 
 CREATE INDEX IF NOT EXISTS idx_documents_owner_id ON documents (owner_id);
 CREATE INDEX IF NOT EXISTS idx_documents_visibility ON documents (visibility);
+CREATE INDEX IF NOT EXISTS idx_documents_archived_at ON documents (archived_at);
 CREATE INDEX IF NOT EXISTS idx_shared_documents_shared_with_user_id
   ON shared_documents (shared_with_user_id);

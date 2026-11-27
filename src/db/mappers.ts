@@ -34,6 +34,7 @@ export function mapDocumentRow(row: DocumentRow): Document {
     version: row.version,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    archivedAt: row.archived_at,
   }
 }
 

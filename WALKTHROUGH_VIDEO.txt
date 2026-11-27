@@ -1,0 +1,16 @@
+DOCLITE - WALKTHROUGH VIDEO
+
+Status: Not included.
+
+I could not create a YouTube (or Loom) account solely to host a public
+walkthrough video, so no video URL is available.
+
+In place of a recording, this submission includes:
+
+  - README.md section "Walkthrough" - a written 3-5 minute demo script covering
+    the same flow a video would show: login, create/rename/format, import,
+    share, switch accounts, and the conflict banner.
+  - Screenshots of the same flow in the shared Drive folder.
+
+If a recording is added later, replace this file (and the "Walkthrough video"
+section of SUBMISSION.md) with the unlisted URL.

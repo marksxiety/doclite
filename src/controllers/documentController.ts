@@ -24,7 +24,7 @@ import {
   type User,
 } from "@/types/models"
 
-const SCOPES: readonly DocumentScope[] = ["mine", "shared", "public"]
+const SCOPES: readonly DocumentScope[] = ["mine", "shared", "public", "archived"]
 const DEFAULT_TITLE = "Untitled document"
 
 async function requireUser(request: Request): Promise<User> {
@@ -131,8 +131,7 @@ export async function updateContent(
   })
 }
 
-export async function importDocument(request: Request): Promise<NextResponse> {
-  return handle(async () => {
+export async function importDocument(request: Request): Promise<NextResponse> {  return handle(async () => {
     const user = await requireUser(request)
 
     let form: FormData

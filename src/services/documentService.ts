@@ -72,6 +72,12 @@ async function loadAccessibleDocument(
     throw new NotFoundError("Document not found")
   }
 
+  // Archived documents are inactive for everyone, including the owner, until
+  // they are restored from the Archived list.
+  if (detail.document.archivedAt) {
+    throw new NotFoundError("Document not found")
+  }
+
   const share = await shareRepository.find(documentId, userId)
   const permission = resolvePermission(detail.document, share, userId)
 
@@ -98,6 +104,8 @@ export async function listDocuments(
       return documentRepository.listShared(user.id)
     case "public":
       return documentRepository.listPublic(user.id)
+    case "archived":
+      return documentRepository.listArchived(user.id)
   }
 }
 
@@ -189,7 +197,8 @@ export async function updateContent(
 /** Exposed for sharing, which only the owner may change. */
 export async function assertOwner(
   user: User,
-  documentId: string
+  documentId: string,
+  message = "Only the document owner can change sharing."
 ): Promise<Document> {
   const document = await documentRepository.findById(documentId)
 
@@ -198,8 +207,58 @@ export async function assertOwner(
   }
 
   if (document.ownerId !== user.id) {
-    throw new ForbiddenError("Only the document owner can change sharing.")
+    throw new ForbiddenError(message)
   }
 
   return document
+}
+
+/**
+ * Archive is owner-only and reversible. Shares stay intact; archived documents
+ * are simply hidden from every active list and return 404 until restored.
+ */
+export async function archiveDocument(
+  user: User,
+  documentId: string
+): Promise<Document> {
+  const document = await assertOwner(
+    user,
+    documentId,
+    "Only the document owner can archive this document."
+  )
+
+  if (document.archivedAt) {
+    return document
+  }
+
+  const archived = await documentRepository.setArchived(documentId, true)
+
+  if (!archived) {
+    throw new NotFoundError("Document not found")
+  }
+
+  return archived
+}
+
+export async function restoreDocument(
+  user: User,
+  documentId: string
+): Promise<Document> {
+  const document = await assertOwner(
+    user,
+    documentId,
+    "Only the document owner can restore this document."
+  )
+
+  if (!document.archivedAt) {
+    return document
+  }
+
+  const restored = await documentRepository.setArchived(documentId, false)
+
+  if (!restored) {
+    throw new NotFoundError("Document not found")
+  }
+
+  return restored
 }
