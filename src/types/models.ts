@@ -37,7 +37,6 @@ export interface Document {
   version: number
   createdAt: Date
   updatedAt: Date
-  archivedAt: Date | null
 }
 
 export interface SharedDocument {
@@ -72,7 +71,6 @@ export interface DocumentRow {
   version: number
   created_at: Date
   updated_at: Date
-  archived_at: Date | null
 }
 
 export interface SharedDocumentRow {
@@ -85,7 +83,7 @@ export interface SharedDocumentRow {
 }
 
 /** List scopes accepted by `GET /api/documents`. */
-export type DocumentScope = "mine" | "shared" | "public" | "archived"
+export type DocumentScope = "mine" | "shared" | "public"
 
 /** How a user reached a document in a list response. */
 export type DocumentAccessType = "owner" | "direct_share" | "public"
@@ -106,7 +104,6 @@ export interface DocumentSummary {
   version: number
   createdAt: Date
   updatedAt: Date
-  archivedAt: Date | null
   accessType: DocumentAccessType
   permission: SharePermission
 }
